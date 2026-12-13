@@ -1,0 +1,4 @@
+.office-verify/
+*.zip
+actions.json
+dbg.json

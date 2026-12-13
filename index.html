@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кафе ZAMA — меню и заказ онлайн</title>
+<meta name="description" content="Кафе ZAMA: завтраки, супы, национальная кухня, суши, фаст-фуд, пицца. Выберите блюда и оформите заказ по телефону.">
+<style>
+  :root{
+    --green:#0f9d3a;
+    --green-dark:#0a7a2c;
+    --green-deep:#0b5e24;
+    --ink:#1b1b1b;
+    --paper:#ffffff;
+    --cream:#f6f7f3;
+    --gray:#6b6b6b;
+    --line:#e6e8e2;
+    --dark:#12120f;
+    --accent:#ffd23f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.5;
+  }
+  img{display:block;max-width:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(18,18,15,.96);color:#fff;border-bottom:4px solid var(--green)}
+  .topbar .wrap{display:flex;align-items:center;gap:18px;height:66px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px;font-size:22px;text-transform:uppercase}
+  .logo .mark{background:var(--green);color:#fff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 var(--green-dark)}
+  .logo b{color:var(--accent)}
+  .nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+  .nav a{color:#eef2ee;text-decoration:none;font-size:13.5px;font-weight:600;padding:8px 11px;border-radius:8px}
+  .nav a:hover{background:rgba(255,255,255,.12)}
+  .cart-btn{margin-left:auto;background:var(--green);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;box-shadow:0 3px 0 var(--green-dark);position:relative}
+  .cart-btn:hover{background:var(--green-dark)}
+  .cart-btn .count{background:#fff;color:var(--green-dark);min-width:22px;height:22px;border-radius:20px;display:grid;place-items:center;font-size:12px;font-weight:900}
+
+  /* Hero */
+  .hero{background:
+    linear-gradient(160deg,rgba(18,18,15,.86),rgba(18,18,15,.55)),
+    radial-gradient(circle at 15% 20%,rgba(15,157,58,.5),transparent 45%),
+    var(--dark);color:#fff;padding:70px 0 78px;position:relative}
+  .hero .wrap{position:relative}
+  .hero .kicker{display:inline-block;background:var(--green);color:#fff;padding:5px 14px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-size:clamp(38px,7vw,72px);line-height:1.02;font-weight:900;text-transform:uppercase;letter-spacing:-1px}
+  .hero h1 .em{
+    color:var(--accent);
+    text-shadow:0 4px 0 var(--green-dark);
+  }
+  .hero h1 .gr{
+    color:var(--green);
+    text-shadow:0 4px 0 rgba(0,0,0,.3);
+  }
+  .hero p.sub{margin-top:18px;font-size:18px;max-width:560px;color:#e8efe9}
+  .hero .cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-weight:800;font-size:15px;text-decoration:none;border-radius:12px;
+    padding:14px 24px;cursor:pointer;border:2px solid transparent;
+  }
+  .btn-solid{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+  .btn-solid:hover{background:var(--green-dark)}
+  .btn-ghost{border-color:#fff;color:#fff;background:transparent}
+  .btn-ghost:hover{background:rgba(255,255,255,.1)}
+  .hero .phone{margin-top:26px;color:#d6e6da;font-size:15px}
+  .hero .phone a{color:var(--accent);font-weight:800;text-decoration:none}
+
+  .hero-ribbon{background:var(--green);color:#fff;text-align:center;padding:12px;font-weight:800;letter-spacing:2px;font-size:15px;text-transform:uppercase}
+  .hero-ribbon span{background:var(--dark);padding:4px 12px;border-radius:20px;margin:0 4px}
+
+  /* menu nav + grid */
+  .menu-section.scroll-mt{scroll-margin-top:86px}
+  .catbar{position:sticky;top:66px;z-index:40;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .catbar .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px 20px}
+  .catbar a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--cream);border:1px solid var(--line);padding:9px 15px;border-radius:30px;font-size:13.5px;font-weight:700}
+  .catbar a:hover{border-color:var(--green);color:var(--green-dark)}
+  .catbar a .c{color:var(--gray);font-weight:600;margin-left:4px}
+
+  .block{padding:56px 0 16px}
+  .block-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+  .block-head h2{
+    font-size:clamp(26px,4vw,40px);font-weight:900;text-transform:uppercase;letter-spacing:-.5px;color:var(--ink);
+    text-shadow:2px 3px 0 var(--line);
+  }
+  .block-head h2 .dot{color:var(--green)}
+  .block-head .note{color:var(--gray);font-size:14px;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:20px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column;transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.1)}
+  .thumb{height:170px;position:relative;overflow:hidden;background:var(--cream)}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb .ph{
+    width:100%;height:100%;display:grid;place-items:center;color:#fff;font-size:48px;font-weight:900;
+    background:linear-gradient(135deg,var(--green),var(--green-deep));
+  }
+  .thumb .ph span{text-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .card .body{padding:14px 15px 15px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .card .name{font-weight:800;font-size:15.5px;line-height:1.3}
+  .card .name small{display:block;color:var(--gray);font-weight:600;font-size:12.5px;margin-top:2px}
+  .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .price{font-weight:900;font-size:17px;color:var(--green-dark);white-space:nowrap}
+  .price small{display:block;font-size:11.5px;color:var(--gray);font-weight:700}
+  .add{
+    background:var(--green);color:#fff;border:none;border-radius:10px;padding:8px 14px;
+    font-weight:800;cursor:pointer;font-size:13.5px;box-shadow:0 2px 0 var(--green-dark);
+  }
+  .add:hover{background:var(--green-dark)}
+
+  /* cart drawer */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:#fff;z-index:65;
+    transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;
+    box-shadow:-8px 0 30px rgba(0,0,0,.18);
+  }
+  .drawer.show{transform:translateX(0)}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--dark);color:#fff}
+  .drawer-head h3{font-size:18px;font-weight:900;text-transform:uppercase}
+  .drawer-head h3 .cnt{color:var(--accent)}
+  .close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+  .drawer-body{flex:1;overflow-y:auto;padding:16px 20px}
+  .empty{text-align:center;color:var(--gray);padding:50px 10px}
+  .empty .big{font-size:46px;margin-bottom:10px}
+  .line{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .line .l-img{width:58px;height:58px;border-radius:10px;overflow:hidden;background:var(--cream);flex:0 0 auto}
+  .line .l-img img{width:100%;height:100%;object-fit:cover}
+  .line .l-img .ph{width:100%;height:100%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:900;font-size:20px}
+  .line .l-info{flex:1;min-width:0}
+  .line .l-name{font-weight:700;font-size:14px}
+  .line .l-unit{color:var(--gray);font-size:12px}
+  .qty{display:inline-flex;align-items:center;gap:2px;margin-top:6px}
+  .qty button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#fff;font-weight:900;cursor:pointer;font-size:15px;line-height:1}
+  .qty button:hover{border-color:var(--green);color:var(--green-dark)}
+  .qty .n{min-width:30px;text-align:center;font-weight:900;font-size:14px}
+  .line .l-price{font-weight:900;color:var(--green-dark);font-size:15px;white-space:nowrap}
+  .drawer-foot{border-top:1px solid var(--line);padding:16px 20px;background:var(--cream)}
+  .total{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:900;margin-bottom:12px}
+  .total .num{color:var(--green-dark);font-size:24px}
+  .clear-btn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700;color:var(--gray);cursor:pointer;font-size:13px;margin-bottom:12px;width:100%}
+  .clear-btn:hover{border-color:#c33;color:#c33}
+  .drawer-foot .btn{width:100%}
+
+  /* order form */
+  .drawer-form{font-size:14px}
+  .drawer-form label{display:block;font-weight:700;margin:12px 0 5px;font-size:13px}
+  .drawer-form input,.drawer-form textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+  .drawer-form input:focus,.drawer-form textarea:focus{outline:none;border-color:var(--green)}
+  .drawer-form textarea{resize:vertical;min-height:64px}
+  .late{color:var(--gray);font-size:12px;margin-top:10px}
+  .order-summary{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;max-height:150px;overflow-y:auto;font-size:13px}
+  .order-summary div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+
+  /* contact / footer */
+  .contact{background:var(--dark);color:#fff;padding:56px 0;margin-top:40px}
+  .contact .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+  .contact h3{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);margin-bottom:12px}
+  .contact a{color:#fff;text-decoration:none;font-size:17px;font-weight:700}
+  .contact a:hover{color:var(--accent)}
+  .contact p{color:#cdd6cf;font-size:15px;margin-top:4px}
+  .foot{background:#0d0d0a;color:#8a938c;text-align:center;padding:18px;font-size:13px}
+  .note-foot{margin-top:6px;color:#5f6862}
+
+  @media(max-width:680px){
+    .nav{display:none}
+    .topbar .wrap{gap:10px}
+    .hero{padding:46px 0 54px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+    .thumb{height:130px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="mark">Z</span>Кафе <b>ZAMA</b></a>
+    <nav class="nav">
+      <a href="#zavtraki">Завтраки</a>
+      <a href="#supy">Супы</a>
+      <a href="#salaty">Салаты</a>
+      <a href="#nacional">Национальная</a>
+      <a href="#vtorie">Вторые блюда</a>
+      <a href="#sushi">Суши</a>
+      <a href="#fast">Фаст-фуд</a>
+      <a href="#pizza">Пицца</a>
+      <a href="#combo">Комбо</a>
+      <a href="#sousy">Соусы</a>
+    </nav>
+    <button class="cart-btn" id="cartOpen" aria-label="Открыть корзину">
+      🛒 Корзина <span class="count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="kicker">Национальная кухня · Суши · Фаст-фуд · Пицца</span>
+    <h1>Вкусно,<br><span class="gr">как</span> у <span class="em">гом</span>а</h1>
+    <p class="sub">Соберите заказ из меню прямо на сайте, и мы всё приготовим для вас. Национальная кухня, домашние супы, свежие роллы и сочные бургеры.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="#menu">Смотреть меню</a>
+      <a class="btn btn-ghost" href="tel:+79991442717">📞 +7&nbsp;999&nbsp;144-27-17</a>
+    </div>
+    <p class="phone">Заказ по телефону или через сайт: <a href="tel:+79991442717">+7 999 144-27-17</a></p>
+  </div>
+</section>
+<div class="hero-ribbon">Стейк <span>900 ₽</span> · Жижиг-галнаш <span>700 ₽</span> · Суши <span>от 280 ₽</span> · Комбо <span>от 500 ₽</span></div>
+
+<div class="catbar" id="menu"><div class="wrap" id="catbarLinks"></div></div>
+
+<main>
+  <div id="menuRoot"></div>
+</main>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div>
+      <h3>Контакты</h3>
+      <p>Кафе ZAMA</p>
+      <p>Заказ: <a href="tel:+79991442717">+7 999 144-27-17</a></p>
+      <p><a href="https://wa.me/79991442717" target="_blank" rel="noopener">Написать в WhatsApp</a></p>
+    </div>
+    <div>
+      <h3>Как сделать заказ</h3>
+      <p>1. Выберите блюда из меню</p>
+      <p>2. Нажмите «Оформить заказ»</p>
+      <p>3. Позвоните или напишите нам</p>
+    </div>
+    <div>
+      <h3>Часы работы</h3>
+      <p>Ежедневно</p>
+      <p>Уточните по телефону</p>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3>Корзина <span class="cnt" id="drawerCount"></span></h3>
+    <button class="close" id="closeCart" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<footer class="foot">
+  © 2026 Кафе ZAMA · <a href="tel:+79991442717" style="color:#0f9d3a">+7 999 144-27-17</a>
+  <div class="note-foot">Сайт создан для предварительного заказа. Итоговый заказ подтверждается по телефону.</div>
+</footer>
+
+<script>
+(function(){
+  const PHONE="+79991442717";
+  const menuData=[
+  {cat:"Завтраки",id:"zavtraki",items:[
+    {n:"Яичница",p:"200",img:"yaichnitsa",d:"Классическая яичница"}
+  ]},
+  {cat:"Супы",id:"supy",items:[
+    {n:"Нохчий чорпа",p:"250",img:"nokhchi-chorpa",d:"Чеченский суп с мясом"},
+    {n:"Тефтели",p:"250",img:"tefteli-soup",d:"Домашние тефтели в бульоне"},
+    {n:"Лагман",p:"250",img:"lagman",d:"Азиатский суп с лапшой"}
+  ]},
+  {cat:"Салаты",id:"salaty",items:[
+    {n:"Овощной салат",p:"200",img:"ovoshchnoy-salat",d:"Свежие овощи"},
+    {n:"Оливье",p:"220",img:"olive",d:"Классический"},
+    {n:"Цезарь",p:"250",img:"cezar-salat",d:"С курицей"}
+  ]},
+  {cat:"Национальная кухня",id:"nacional",items:[
+    {n:"Стейк",p:"900/1000",img:"steyk",d:"На выбор 900 г / 1000 г"},
+    {n:"Жижиг-галнаш",p:"700",img:"zhizhig-galnash",d:"С говядиной"},
+    {n:"Котам-галнаш",p:"470",img:"kotam-galnash",d:"С курицей"},
+    {n:"Ч1енп1алг / чуду с творогом",p:"150",img:"chudu-tvorog",d:"Тонкая лепёшка"},
+    {n:"Хингал / чуду с тыквой",p:"150",img:"chudu-tykva",d:"Сладкая тыква"},
+    {n:"Далны / чуду с патрахами",p:"160",img:"dalny-chnepalg",d:"С потрохами"}
+  ]},
+  {cat:"Вторые блюда",id:"vtorie",items:[
+    {n:"Плов",p:"250",img:"plov"},
+    {n:"Пюре с котлетой",p:"250",img:"pure-kotleta"},
+    {n:"Макароны с котлетой",p:"250",img:"makarony-kotleta"},
+    {n:"Пюре с курицей",p:"350",img:"pure-kuritsa"},
+    {n:"Гречка с курицей",p:"350",img:"grechka-kuritsa"},
+    {n:"Макароны с курицей",p:"350",img:"makarony-kuritsa"},
+    {n:"Манты",p:"350",img:"manty"},
+    {n:"Пельмени",p:"250",img:"pelmeni"},
+    {n:"Вареники с картошкой / творогом",p:"250",img:"vareniki"},
+    {n:"Курица по-арабски",p:"350",img:"kuritsa-arabski"},
+    {n:"Фри с курицей",p:"400",img:"fri-kuritsa"}
+  ]},
+  {cat:"Суши-роллы",id:"sushi",items:[
+    {n:"Горячий шик",p:"280",img:"goryachiy-shik"},
+    {n:"Бешеный лосось",p:"280",img:"beshenyy-losos"},
+    {n:"Калифорния с крабом",p:"280",img:"kaliforniya-krab"},
+    {n:"Калифорния с лососем",p:"300",img:"kaliforniya-losos"},
+    {n:"Цезарь",p:"300",img:"rull-cezar"},
+    {n:"Тайфун",p:"300",img:"tayfun"},
+    {n:"Сэндвич ролл",p:"300",img:"sendvich-rull"},
+    {n:"Филадельфия",p:"330",img:"filadelfiya"}
+  ]},
+  {cat:"Фаст-фуд",id:"fast",items:[
+    {n:"Шаурма",p:"200",img:"shaurma"},
+    {n:"Шаурма в кляре",p:"270",img:"shaurma-v-klyare"},
+    {n:"Шаурма по-турецки",p:"350",img:"shaurma-turetski"},
+    {n:"Донар",p:"200",img:"donar"},
+    {n:"Твистер",p:"200",img:"tvister"},
+    {n:"Найс-мит",p:"170",img:"nays-mit"},
+    {n:"Гиро на тарелке",p:"350",img:"giro"},
+    {n:"Бургер",p:"140",img:"burger"},
+    {n:"Двойной бургер",p:"170",img:"burger2",d:"Фирменное фото скоро"},
+    {n:"Чизбургер",p:"160",img:"burger3",d:"Фирменное фото скоро"},
+    {n:"Двойной чизбургер",p:"190",img:"burger4",d:"Фирменное фото скоро"},
+    {n:"Шеф-бургер",p:"250",img:"burger5",d:"Фирменное фото скоро"},
+    {n:"Мексика бургер (острый)",p:"140",img:"burger6",d:"Фирменное фото скоро"},
+    {n:"Картошка фри",p:"170",img:"fri",d:"Фирменное фото скоро"},
+    {n:"Картошка по-деревенски",p:"130",img:"fri2",d:"Фирменное фото скоро"},
+    {n:"Крылышки без панировки: 3 шт.",p:"150",img:"wings"},
+    {n:"Крылышки без панировки: 6 шт.",p:"300",img:"wings"},
+    {n:"Крылышки без панировки: 9 шт.",p:"450",img:"wings"},
+    {n:"Крылышки без панировки: 12 шт.",p:"600",img:"wings"},
+    {n:"Нагетсы: 6 шт.",p:"130",img:"nug"},
+    {n:"Нагетсы: 10 шт.",p:"180",img:"nug"},
+    {n:"Крылышки: 3 шт.",p:"150",img:"wings"},
+    {n:"Крылышки: 6 шт.",p:"300",img:"wings"},
+    {n:"Крылышки: 9 шт.",p:"450",img:"wings"},
+    {n:"Крылышки: 12 шт.",p:"600",img:"wings"},
+    {n:"Стрипсы: 3 шт.",p:"180",img:"strip"},
+    {n:"Стрипсы: 6 шт.",p:"360",img:"strip"},
+    {n:"Стрипсы: 8 шт.",p:"480",img:"strip"},
+    {n:"Куриный поп-корн",p:"170",img:"popcorn"},
+    {n:"Хот-дог",p:"130",img:"hotdog"}
+  ]},
+  {cat:"Комбо",id:"combo",items:[
+    {n:"Комбо классический",p:"500",img:"combo1"},
+    {n:"Комбо от Айши",p:"500",img:"combo2"},
+    {n:"Комбо хруст",p:"800",img:"combo3"}
+  ]},
+  {cat:"Пицца",id:"pizza",items:[
+    {n:"Ассорти",p:"450/400",img:"pizza1"},
+    {n:"Мясная",p:"450/400",img:"pizza2"},
+    {n:"Куриная",p:"450/400",img:"pizza3"},
+    {n:"Сырная",p:"450/400",img:"pizza4"},
+    {n:"4 сыра",p:"450/400",img:"pizza5"},
+    {n:"Грибная",p:"450/400",img:"pizza6"},
+    {n:"4 сезона",p:"450/400",img:"pizza7"},
+    {n:"Пепперони",p:"450/400",img:"pizza8"},
+    {n:"Мексиканка",p:"450/400",img:"pizza9"},
+    {n:"Маргарита",p:"450/400",img:"pizza10"},
+    {n:"Фри",p:"450/400",img:"pizza11"},
+    {n:"Цезарь",p:"450/400",img:"pizza12"},
+    {n:"Нутелла",p:"450/400",img:"pizza13"}
+  ]},
+  {cat:"Соусы",id:"sousy",items:[
+    {n:"Сырный",p:"30",img:"s1",d:"Фирменное фото скоро",c:"#f3c94a"},
+    {n:"Томатный",p:"30",img:"s2",d:"Фирменное фото скоро",c:"#d33"},
+    {n:"Кисло-сладкий",p:"30",img:"s3",d:"Фирменное фото скоро",c:"#e07b20"},
+    {n:"Тар-тар",p:"30",img:"s4",d:"Фирменное фото скоро",c:"#e8e2b0"},
+    {n:"Сметана",p:"30",img:"s5",d:"Фирменное фото скоро",c:"#efe6d0"},
+    {n:"Майонез",p:"30",img:"s6",d:"Фирменное фото скоро",c:"#f2ead8"}
+  ]}
+  ];
+
+  const EXISTING={
+    "yaichnitsa":1,"nokhchi-chorpa":1,"tefteli-soup":1,"lagman":1,
+    "ovoshchnoy-salat":1,"olive":1,"cezar-salat":1,"steyk":1,"zhizhig-galnash":1,
+    "kotam-galnash":1,"chudu-tvorog":1,"chudu-tykva":1,"dalny-chnepalg":1,
+    "plov":1,"pure-kotleta":1,"makarony-kotleta":1,"pure-kuritsa":1,"grechka-kuritsa":1,
+    "makarony-kuritsa":1,"manty":1,"pelmeni":1,"vareniki":1,"kuritsa-arabski":1,
+    "fri-kuritsa":1,"goryachiy-shik":1,"beshenyy-losos":1,"kaliforniya-krab":1,
+    "kaliforniya-losos":1,"rull-cezar":1,"tayfun":1,"sendvich-rull":1,"filadelfiya":1,
+    "shaurma":1,"shaurma-v-klyare":1,"shaurma-turetski":1,"donar":1,"tvister":1,
+    "nays-mit":1,"giro":1,"burger":1
+  };
+  const REUSE={
+    "burger2":"burger","burger3":"burger","burger4":"burger","burger5":"burger","burger6":"burger",
+    "fri":"fri-kuritsa","fri2":"fri-kuritsa","popcorn":"nays-mit"
+  };
+  function imgSrc(key){
+    if(EXISTING[key]) return "img/"+key+( key==="nokhchi-chorpa"?"png":"jpg");
+    if(REUSE[key]) return "img/"+REUSE[key]+(REUSE[key]==="nokhchi-chorpa"?"png":"jpg");
+    return null;
+  }
+  function letter(n){ var c=n.replace(/[^а-яёa-z]/gi,""); return c?c[0].toUpperCase():"Z"; }
+
+  // build render
+  const root=document.getElementById("menuRoot");
+  const catBar=document.getElementById("catbarLinks");
+  let totalItems=0;
+  let firstCard=true;
+  menuData.forEach(cat=>{
+    totalItems+=cat.items.length;
+    catBar.insertAdjacentHTML("beforeend","<a href='#"+cat.id+"'>"+cat.cat+"<span class='c'>"+cat.items.length+"</span></a>");
+    const block=document.createElement("section");
+    block.className="block menu-section scroll-mt";
+    block.id=cat.id;
+    let html="<div class='wrap'><div class='block-head'><h2><span class='dot'>●</span> "+cat.cat+"</h2>"+(cat.items[0].p&&cat.items[0].p.indexOf("/")>-1?"<span class='note'>Большая / средняя</span>":"")+"</div><div class='grid'>";
+    const isFirst=firstCard;
+    cat.items.forEach((it,idx)=>{
+      if(isFirst){ firstCard=false; }
+      const r=imgSrc(it.img);
+      let ph;
+      if(r){ ph="<img src='"+r+"' alt='"+it.n+"' loading='lazy'>"; }
+      else{ ph="<div class='ph'><span>"+(it.c?"●":letter(it.n))+"</span></div>"; }
+      html+="<div class='card'><div class='thumb'>"+ph+
+        "</div><div class='body'><div class='name'>"+it.n+(it.d?"<small>"+it.d+"</small>":"")+"</div>"+
+        "<div class='foot'><div class='price'>"+it.p+" ₽"+"</div><button class='add' data-n='"+it.n.replace(/'/g,"\\'")+"' data-p='"+it.p+"' data-img='"+it.img+"'"+(isFirst?" id='addFirst'":"")+">В корзину</button></div></div></div>";
+    });
+    html+="</div></div>";
+    block.innerHTML=html;
+    root.appendChild(block);
+  });
+
+  // cart state
+  let cart={};
+  function pluckPrice(p){ var m=String(p).match(/\d+/); return m?parseInt(m[0],10):0; }
+  function save(){ try{localStorage.setItem("zama_cart",JSON.stringify(cart));}catch(e){} }
+  function load(){ try{var s=localStorage.getItem("zama_cart"); if(s) cart=JSON.parse(s)||{};}catch(e){cart={};} }
+  load();
+  function count(){ return Object.values(cart).reduce((a,b)=>a+b.qty,0); }
+  function total(){ return Object.values(cart).reduce((a,b)=>a+pluckPrice(b.p)*b.qty,0); }
+  function renderCart(){
+    const body=document.getElementById("drawerBody");
+    const foot=document.getElementById("drawerFoot");
+    const c=document.getElementById("cartCount");
+    const dc=document.getElementById("drawerCount");
+    c.textContent=count(); dc.textContent=count();
+    const keys=Object.keys(cart);
+    if(!keys.length){
+      body.innerHTML="<div class='empty'><div class='big'>🛒</div>Корзина пуста.<br>Выберите блюда из меню.</div>";
+      foot.innerHTML="<div class='total'><span>Итого</span><span class='num'>0 ₽</span></div>";
+      return;
+    }
+    let html="";
+    keys.forEach(k=>{
+      const it=cart[k];
+      const r=imgSrc(it.img);
+      const ph=r?"<img src='"+r+"' alt=''>":"<div class='ph'>"+letter(it.n)+"</div>";
+      html+="<div class='line'><div class='l-img'>"+ph+"</div><div class='l-info'><div class='l-name'>"+it.n+"</div><div class='l-unit'>"+it.p+" ₽ / шт</div><div class='qty'><button data-k='"+k+"' data-d='-1'>−</button><span class='n'>"+it.qty+"</span><button data-k='"+k+"' data-d='1'>+</button></div></div><div class='l-price'>"+it.p*it.qty+" ₽</div></div>";
+    });
+    body.innerHTML=html;
+    let sum=total();
+    foot.innerHTML="<button class='clear-btn' id='clearCart'>Очистить корзину</button><div class='total'><span>Итого</span><span class='num'>"+sum+" ₽</span></div><button class='btn btn-solid' id='goOrder'>Оформить заказ →</button>";
+    document.getElementById("clearCart").onclick=()=>{cart={};save();renderCart();};
+    document.getElementById("goOrder").onclick=openOrder;
+  }
+  function openOrder(){
+    const body=document.getElementById("drawerBody");
+    if(!count()){ body.innerHTML="<div class='empty'><div class='big'>🛒</div>Сначала добавьте блюда.</div>"; return; }
+    let lines=Object.values(cart).map(r=>("<div><span>"+r.n+" × "+r.qty+"</span><span>"+r.p*r.qty+" ₽</span></div>")).join("");
+    body.innerHTML="<div class='drawer-form'><h4 style='margin-bottom:4px'>Оформление заказа</h4><p class='late'>Заявка предварительная. Мы позвоним, чтобы подтвердить.</p>"+
+      "<label for='oName'>Ваше имя</label><input id='oName' aria-label='Ваше имя' placeholder='Как к вам обращаться'>"+
+      "<label for='oPhone'>Телефон</label><input id='oPhone' aria-label='Телефон' inputmode='tel' placeholder='+7 ...'>"+
+      "<label for='oAddr'>Адрес / комментарий</label><textarea id='oAddr' aria-label='Адрес или комментарий' placeholder='Куда доставить или самовывоз, пожелания'></textarea>"+
+      "<div class='order-summary'>"+lines+"</div></div>";
+    const f=document.getElementById("drawerFoot");
+    f.innerHTML="<div class='total'><span>Итого</span><span class='num'>"+total()+" ₽</span></div>"+
+      "<button class='btn btn-solid' id='sendOrder'>Позвонить и подтвердить</button>"+
+      "<button class='btn btn-ghost' id='waOrder' style='margin-top:10px;background:var(--accent);color:var(--ink);box-shadow:0 3px 0 #b98f1f'>Отправить в WhatsApp</button>";
+    document.getElementById("sendOrder").onclick=sendByCall;
+    document.getElementById("waOrder").onclick=sendByWa;
+  }
+  function orderText(){
+    const name=(document.getElementById("oName")||{}).value||"";
+    const phone=(document.getElementById("oPhone")||{}).value||"";
+    const addr=(document.getElementById("oAddr")||{}).value||"";
+    let t="Здравствуйте! Заказ из кафе ZAMA.\n";
+    t+="───\n";
+    Object.values(cart).forEach(r=>{t+=r.n+" × "+r.qty+" = "+r.p*r.qty+" ₽\n";});
+    t+="───\nИтого: "+total()+" ₽";
+    if(name) t+="\nИмя: "+name;
+    if(phone) t+="\nТелефон: "+phone;
+    if(addr) t+="\nАдрес/пожелания: "+addr;
+    return t;
+  }
+  function sendByCall(){
+    const name=(document.getElementById("oName")||{}).value||"";
+    const phone=(document.getElementById("oPhone")||{}).value||"";
+    if(!name.trim()||!phone.trim()){ alert("Пожалуйста, заполните имя и телефон."); return; }
+    document.getElementById("oPhone").value=phone;
+    window.location.href="tel:"+PHONE;
+    document.getElementById("drawerBody").innerHTML="<div class='empty'><div class='big'>📞</div>Позвоните нам: <br><b>"+phone+"</b><br><br>Мы подтвердим ваш заказ.</div>";
+    document.getElementById("drawerFoot").innerHTML="<button class='btn btn-solid' onclick='location.reload()'>Новый заказ</button>";
+  }
+  function sendByWa(){
+    const name=(document.getElementById("oName")||{}).value||"";
+    const phone=(document.getElementById("oPhone")||{}).value||"";
+    if(!name.trim()||!phone.trim()){ alert("Пожалуйста, заполните имя и телефон."); return; }
+    const txt=encodeURIComponent(orderText());
+    window.open("https://wa.me/"+PHONE.replace("+","")+"?text="+txt,"_blank");
+    document.getElementById("drawerBody").innerHTML="<div class='empty'><div class='big'>✅</div>Заказ открыт в WhatsApp.<br>Отправьте сообщение и ожидайте подтверждения.</div>";
+    document.getElementById("drawerFoot").innerHTML="<button class='btn btn-solid' onclick='location.reload()'>Новый заказ</button>";
+  }
+
+  // events
+  document.addEventListener("click",function(e){
+    if(e.target.classList.contains("add")){
+      const k=e.target.getAttribute("data-n");
+      if(!cart[k]) cart[k]={n:k,p:e.target.getAttribute("data-p"),img:e.target.getAttribute("data-img"),qty:0};
+      cart[k].qty++; save(); renderCart();
+    }
+    if(e.target.hasAttribute("data-k")){
+      const k=e.target.getAttribute("data-k"),d=parseInt(e.target.getAttribute("data-d"),10);
+      if(cart[k]){ cart[k].qty+=d; if(cart[k].qty<=0) delete cart[k]; save(); renderCart(); }
+    }
+  });
+  const drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay");
+  document.getElementById("cartOpen").onclick=()=>{renderCart();drawer.classList.add("show");overlay.classList.add("show");document.getElementById("drawer").setAttribute("aria-hidden","false");};
+  document.getElementById("closeCart").onclick=close;
+  overlay.onclick=close;
+  function close(){drawer.classList.remove("show");overlay.classList.remove("show");document.getElementById("drawer").setAttribute("aria-hidden","true");}
+  document.getElementById("menuRoot").addEventListener("click",function(e){
+    if(e.target.closest("[data-n]")&&e.target.parentElement.classList.contains("foot")){ /* handled above */ }
+  });
+  renderCart();
+})();
+</script>
+</body>
+</html>
